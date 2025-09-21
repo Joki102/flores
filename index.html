@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flores Amarillas 🌼</title>
+  <meta name="description" content="Flores amarillas, corazones, estrellas y mariposas con música y mensajes lindos. 💛" />
+  <meta name="theme-color" content="#ffd54f" />
+  <meta property="og:title" content="Flores Amarillas 🌼" />
+  <meta property="og:description" content="Un pequeño detalle para alegrarte el día. 💛" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://dummyimage.com/1200x630/ffd54f/222&text=Flores%2C+corazones+y+mariposas" />
+  <style>
+    :root{
+      --bg:#0f1020;        /* noche por defecto */
+      --bg2:#141433;
+      --accent:#ffd54f;    /* amarillo */
+      --text:#f9f7ef;
+      --muted:#c6c1b6;
+      --sky1:#b3e5fc;      /* día */
+      --sky2:#e1f5fe;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 70% -10%, #1d1930 0%, #141226 40%, var(--bg) 100%) fixed;
+      overflow:hidden;
+      transition: background .6s ease;
+    }
+    body.day {
+      background:
+        linear-gradient(to bottom, var(--sky2), var(--sky1)) fixed;
+      color:#102a43;
+    }
+    .wrap{
+      position:relative;
+      height:100%;
+      width:100%;
+      display:grid;
+      place-items:center;
+      padding: clamp(16px, 4vw, 40px);
+    }
+    .card{
+      position:relative;
+      max-width:min(760px, 100%);
+      width:100%;
+      padding: clamp(18px, 3.6vw, 34px);
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(20,18,38,.45);
+      backdrop-filter: blur(6px) saturate(120%);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.06);
+      z-index:3;
+    }
+    body.day .card{
+      background: rgba(255,255,255,.6);
+      border-color: rgba(0,0,0,.06);
+      box-shadow: 0 20px 60px rgba(0,0,0,.15), inset 0 0 0 1px rgba(255,255,255,.2);
+    }
+    h1{
+      margin:0 0 .3rem;
+      font-size:clamp(28px, 6vw, 44px);
+      line-height:1.05;
+      letter-spacing:.2px;
+    }
+    .sub{color:var(--muted); margin:.2rem 0 1rem; font-size:clamp(14px,2.5vw,16px)}
+    .cta-row{display:flex; gap:10px; flex-wrap:wrap}
+    .row{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+    button{
+      appearance:none;border:0;border-radius:12px;
+      padding:.8rem 1rem;font-weight:600;cursor:pointer;
+      transition: transform .06s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .btn-primary{
+      background:linear-gradient(180deg, #ffe082, var(--accent));
+      color:#2a2100;
+      box-shadow: 0 6px 18px rgba(255,213,79,.35);
+    }
+    .btn-primary:hover{transform:translateY(-1px)}
+    .btn-ghost{
+      background:rgba(255,255,255,.08);
+      color:var(--text);
+      border:1px solid rgba(255,255,255,.14);
+    }
+    body.day .btn-ghost{
+      background:rgba(0,0,0,.05);
+      color:#102a43;
+      border-color: rgba(0,0,0,.1);
+    }
+    input[type="text"]{
+      border-radius:10px; border:1px solid rgba(255,255,255,.18);
+      padding:.8rem 1rem; background:rgba(0,0,0,.2); color:var(--text);
+      outline:none;
+    }
+    body.day input[type="text"]{
+      background:rgba(255,255,255,.7); color:#102a43; border-color:rgba(0,0,0,.12);
+    }
+    .footer{
+      position:fixed; inset:auto 0 10px 0;
+      display:flex; justify-content:center; pointer-events:none; z-index:2;
+      font-size:12px; color:#9b96a8;
+    }
+    canvas#fx{position:fixed; inset:0; width:100%; height:100%; z-index:1; display:block}
+    .hint{ margin-top:.8rem; font-size:13px; opacity:.85 }
+    .select{
+      appearance:none; border-radius:10px; padding:.8rem 1rem; border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.06); color:var(--text); font-weight:600; cursor:pointer;
+    }
+    body.day .select{
+      background:rgba(0,0,0,.05); color:#102a43; border-color:rgba(0,0,0,.1)
+    }
+    .tiny{font-size:12px; opacity:.8}
+    .spacer{flex:1}
+  </style>
+</head>
+<body>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <div class="wrap">
+    <div class="card" role="group" aria-label="Flores y más">
+      <h1>Te dejo un rayito de sol <span style="color:var(--accent)">en forma de flores</span> 💛</h1>
+      <p class="sub" id="subtitle">Que tu día se llene de cosas bonitas. Aquí tienes flores amarillas y un abrazo grandote.</p>
+
+      <div class="cta-row">
+        <button class="btn-primary" id="btnRamos">Ramo amarillo 💐</button>
+        <input id="nombre" type="text" placeholder="Nombre" />
+        <button class="btn-ghost" id="btnRamoNombre">Ramo personalizado 💛</button>
+      </div>
+
+      <div class="row">
+        <button class="btn-primary" id="btnLluviaFC">Lluvia: Flores + Corazones</button>
+        <button class="btn-ghost" id="btnLluviaEst">Lluvia: Estrellas ✨</button>
+        <button class="btn-ghost" id="btnLluviaMar">Lluvia: Mariposas 🦋</button>
+        <div class="spacer"></div>
+        <button class="btn-ghost" id="btnMensaje">Mensaje lindo 💬</button>
+        <button class="btn-ghost" id="btnDiaNoche">Modo Noche 🌙</button>
+        <button class="btn-ghost" id="btnMusica">Música ▷</button>
+      </div>
+
+      <p class="hint tiny">Tip: toca/clic en cualquier parte para que broten flores justo ahí. Puedes alternar entre tipos de lluvia. La música solo suena si la activas.</p>
+    </div>
+  </div>
+
+  <div class="footer">🌼💛🌼💛🌼💛🌼💛🌼💛 HECHO CON MUCHO CARIÑO 🌼💛🌼💛🌼💛🌼💛🌼💛</div>
+
+  <!-- Música: coloca un archivo "music.mp3" junto a este index.html para usar una canción tuya -->
+  <audio id="audio" src="music.mp3" preload="auto" loop></audio>
+
+  <script>
+    // ================== CONFIG MENSAJES ==================
+    const MESSAGES = [
+      "Que tu día sea tan bonito como estas flores 💛",
+      "Eres un rayito de sol en mi vida 🌞",
+      "Aquí tienes un abrazo envuelto en pétalos 🌼💛",
+      "Hoy te mando luz, calma y sonrisas ✨",
+      "Si pudieras oler esta página, olería a alegría 💐",
+      "Tu sonrisa ilumina mis días como el sol ilumina estas flores 💛.",
+      "Cada pétalo lleva un abrazo escondido para ti 🌼.",
+      "Eres mi razón favorita para sonreír 😊.",
+      "Si pudiera regalarte el cielo, lo haría. Hoy te regalo estas flores 🌻.",
+      "Gracias por existir y llenar mi vida de color ✨.",
+      "Que cada día florezca en tu vida algo hermoso 🌷.",
+      "Tú eres el rayito de sol que hace brillar mis mañanas 🌞.”",
+      "Espero que estas flores te recuerden lo especial que eres 💛.”",
+      "Eres luz, eres magia y mereces todo lo bonito 🌟.",
+      "Así como las flores buscan el sol, yo busco tu sonrisa 💐.",
+      "En cada flor va escondido un ‘te quiero’ 💛.",
+      "Eres el poema más bonito que la vida escribió para mí ✨.",
+      "No necesito un día especial para celebrarte, tú eres mi día especial 🌹.",
+      "Mi corazón florece cada vez que pienso en ti 💛.",
+      "De todas las flores del mundo, tú eres mi favorita 🌼.",
+      "Ojalá pudiera guardarte en un jardín de abrazos infinitos 🌸.",
+      "El viento lleva pétalos, yo te llevo en el corazón 💛.",
+      "Cuando pienso en lo bonito de la vida, pienso en ti 🌼.",
+      "Tu alma es como un campo de flores: llena de vida y de colores ✨.",
+      "Si el universo me diera un deseo, siempre te elegiría a ti 💛.",
+      "Eres lo mejor que me pudo haber pasado 🌹❤️."
+    ];
+    function setRandomMessage(){
+      const el = document.getElementById('subtitle');
+      el.textContent = MESSAGES[(Math.random()*MESSAGES.length)|0];
+    }
+    setRandomMessage();
+
+    // ================== CANVAS BASE ==================
+    const canvas = document.getElementById('fx');
+    const ctx = canvas.getContext('2d');
+    let DPR = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+    let W, H;
+    function resize() {
+      W = canvas.width = Math.floor(window.innerWidth * DPR);
+      H = canvas.height = Math.floor(window.innerHeight * DPR);
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+    }
+    window.addEventListener('resize', resize, {passive:true});
+    resize();
+
+    // ================== SPRITES ==================
+    function createFlowerSprite(size=48){
+      const s = Math.max(24, size);
+      const c = document.createElement('canvas');
+      c.width = c.height = s * DPR;
+      const x = c.getContext('2d');
+      x.scale(DPR, DPR);
+      x.translate(s/2, s/2);
+
+      const petals = 8;
+      for (let i=0;i<petals;i++){
+        const ang = (i * Math.PI*2) / petals;
+        x.save(); x.rotate(ang);
+        const grad = x.createRadialGradient(0,0,2, 0,0,s/2.1);
+        grad.addColorStop(0, '#fff59d');
+        grad.addColorStop(0.35, '#ffe082');
+        grad.addColorStop(1, '#fdd835');
+        x.fillStyle = grad;
+        x.beginPath();
+        x.ellipse(s*0.20, 0, s*0.20, s*0.38, 0, 0, Math.PI*2);
+        x.fill();
+        x.restore();
+      }
+      const g2 = x.createRadialGradient(0,0,2, 0,0, s*0.22);
+      g2.addColorStop(0, '#5d4300'); g2.addColorStop(1, '#ffb300');
+      x.fillStyle = g2; x.beginPath(); x.arc(0,0, s*0.22, 0, Math.PI*2); x.fill();
+      return c;
+    }
+    const flowerSprites = [28,36,44,52,60].map(createFlowerSprite);
+
+    function createHeartSprite(size=40){
+      const s = Math.max(24, size), c = document.createElement('canvas');
+      c.width = c.height = s * DPR; const x = c.getContext('2d');
+      x.scale(DPR, DPR); x.translate(s/2, s/2);
+      const g = x.createLinearGradient(-s/2,-s/2,s/2,s/2);
+      g.addColorStop(0, '#fff176'); g.addColorStop(1, '#ffca28');
+      x.fillStyle = g; x.shadowColor = 'rgba(0,0,0,.15)'; x.shadowBlur = 6;
+      x.beginPath();
+      x.moveTo(0, s*0.18);
+      x.bezierCurveTo(s*0.35, -s*0.18,  s*0.55,  s*0.18,  0,  s*0.46);
+      x.bezierCurveTo(-s*0.55,  s*0.18, -s*0.35, -s*0.18, 0, s*0.18);
+      x.closePath(); x.fill(); return c;
+    }
+    const heartSprites = [34,42,50].map(createHeartSprite);
+
+    function createStarSprite(size=36){
+      const s = Math.max(20, size), c = document.createElement('canvas');
+      c.width = c.height = s * DPR; const x = c.getContext('2d');
+      x.scale(DPR, DPR); x.translate(s/2, s/2);
+      const g = x.createRadialGradient(0,0,2, 0,0, s*0.5);
+      g.addColorStop(0,'#fffde7'); g.addColorStop(1,'#ffd54f');
+      x.fillStyle = g; x.beginPath();
+      const points = 5; const R = s*0.48, r = s*0.20;
+      for(let i=0;i<points*2;i++){
+        const ang = (Math.PI/points)*i;
+        const rad = i%2? r: R;
+        x.lineTo(Math.cos(ang)*rad, Math.sin(ang)*rad);
+      }
+      x.closePath(); x.fill(); return c;
+    }
+    const starSprites = [28,36,46].map(createStarSprite);
+
+    function createButterflySprite(size=60){
+      const s = Math.max(40, size), c = document.createElement('canvas');
+      c.width = c.height = s * DPR; const x = c.getContext('2d');
+      x.scale(DPR, DPR); x.translate(s/2, s/2);
+      // alas
+      const wing = (flip=1)=>{
+        x.save(); x.scale(flip,1);
+        const g = x.createRadialGradient(-s*0.05,-s*0.05,2, -s*0.05,-s*0.05, s*0.5);
+        g.addColorStop(0,'#fffde7'); g.addColorStop(1,'#ffd54f');
+        x.fillStyle = g; x.strokeStyle = '#f6b93b'; x.lineWidth = 1.5;
+        x.beginPath();
+        x.moveTo(0,0);
+        x.bezierCurveTo(-s*0.35,-s*0.15, -s*0.45,-s*0.45, -s*0.18,-s*0.52);
+        x.bezierCurveTo(-s*0.02,-s*0.58, -s*0.05,-s*0.24, 0,0);
+        x.bezierCurveTo(-s*0.35, s*0.15, -s*0.45, s*0.45, -s*0.18, s*0.38);
+        x.bezierCurveTo(-s*0.02, s*0.32, -s*0.05, s*0.12, 0,0);
+        x.closePath(); x.fill(); x.stroke();
+        x.restore();
+      };
+      wing(1); wing(-1);
+      // cuerpo
+      x.fillStyle = '#5e4630';
+      x.beginPath(); x.ellipse(0,0, s*0.04, s*0.22, 0, 0, Math.PI*2); x.fill();
+      // antenas
+      x.strokeStyle = '#5e4630'; x.lineWidth = 1.2;
+      x.beginPath(); x.moveTo(0,-s*0.18); x.quadraticCurveTo(-5,-s*0.28, -2,-s*0.34);
+      x.moveTo(0,-s*0.18); x.quadraticCurveTo(5,-s*0.28,  2,-s*0.34); x.stroke();
+      return c;
+    }
+    const butterflySprites = [56,64,74].map(createButterflySprite);
+
+    // Ramo (dinámico con nombre)
+    function createBouquetSprite(name=null){
+      const s = 160, c = document.createElement('canvas');
+      c.width = c.height = s * DPR; const x = c.getContext('2d');
+      x.scale(DPR, DPR); x.translate(s/2, s/2 + 12);
+      // tallos
+      for(let i=0;i<6;i++){
+        x.strokeStyle = '#5e8b3d'; x.lineWidth = 3;
+        x.beginPath(); x.moveTo((i-3)*6, 8); x.quadraticCurveTo((i-3)*8, 30, (i-3)*3, 56); x.stroke();
+      }
+      // flores
+      const local = [createFlowerSprite(40), createFlowerSprite(46), createFlowerSprite(36)];
+      const pos = [[-30,-8],[0,-22],[28,-6],[-16,-30],[16,-32],[0,-40]];
+      pos.forEach(([px,py], idx)=>{ x.save(); x.translate(px,py); x.rotate((idx%2?1:-1)*0.2);
+        x.drawImage(local[idx%local.length], -22, -22, 44, 44); x.restore();
+      });
+      // envoltorio
+      x.save(); x.translate(0, 40); x.rotate(0.08);
+      x.fillStyle = '#f1d18a'; x.strokeStyle = '#e6c36c'; x.lineWidth = 2;
+      x.beginPath();
+      x.moveTo(-42,-10); x.quadraticCurveTo(0,-22, 42,-10);
+      x.lineTo(14,36); x.quadraticCurveTo(0,48, -14,36); x.closePath(); x.fill(); x.stroke(); x.restore();
+      // listón
+      x.fillStyle = '#ffb300'; x.beginPath(); x.ellipse(0, 42, 12, 7, 0, 0, Math.PI*2); x.fill();
+      // nombre
+      if (name){
+        x.fillStyle = '#5d4300'; x.font = '700 14px system-ui, -apple-system, Segoe UI, Roboto, Arial';
+        x.textAlign='center'; x.textBaseline='middle';
+        const text = name.slice(0,16);
+        x.fillText(text, 0, 58);
+      }
+      return c;
+    }
+
+    // ================== PARTÍCULAS ==================
+    const MAX_PARTICLES = 220;
+    const particles = [];
+    let animId = null;
+    let raining = false;
+    let rainType = 'flowersHearts'; // 'stars' | 'butterflies'
+
+    function makeParticle(type='flower', x=Math.random()*W, y=-40){
+      let sprite;
+      if (type==='flower') sprite = flowerSprites[(Math.random()*flowerSprites.length)|0];
+      else if (type==='heart') sprite = heartSprites[(Math.random()*heartSprites.length)|0];
+      else if (type==='star') sprite = starSprites[(Math.random()*starSprites.length)|0];
+      else if (type==='butterfly') sprite = butterflySprites[(Math.random()*butterflySprites.length)|0];
+      else if (type==='bouquet') sprite = createBouquetSprite();
+
+      const p = {
+        x, y,
+        vx: (Math.random()*0.8 - 0.4) * DPR,
+        vy: (Math.random()*1.5 + 0.6) * DPR,
+        rot: Math.random()*Math.PI*2,
+        vr: (Math.random()*0.04 - 0.02),
+        life: 0,
+        maxLife: 10 + Math.random()*12,
+        scale: (type==='bouquet' ? 1.05 : 0.9 + Math.random()*0.6),
+        sprite,
+        sway: Math.random()*0.8 + 0.2,
+        type
+      };
+      if (type==='heart' || type==='star'){ p.vr *= 0.5; p.vy *= 0.95; }
+      if (type==='butterfly'){ p.vy *= 0.9; p.vx *= 1.2; p.vr *= 0.2; }
+      if (type==='bouquet'){ p.vy *= 0.8; p.vx *= 0.6; p.maxLife = 8 + Math.random()*6; }
+      return p;
+    }
+
+    function spawnBurst(type='flower', xNorm=0.5, yNorm=0.1, amount=40){
+      for (let i=0;i<amount;i++){
+        particles.push(makeParticle(type, xNorm*W + (Math.random()-0.5)*80, yNorm*H + (Math.random()-0.5)*40));
+        if (particles.length > MAX_PARTICLES) particles.shift();
+      }
+      ensureAnimating();
+    }
+    function spawnBouquets(amount=5, name=null, xNorm=0.5, yNorm=0.15){
+      for (let i=0;i<amount;i++){
+        const sprite = createBouquetSprite(name);
+        const base = makeParticle('bouquet', xNorm*W + (Math.random()-0.5)*120, yNorm*H + (Math.random()-0.5)*60);
+        base.sprite = sprite;
+        particles.push(base);
+        if (particles.length > MAX_PARTICLES) particles.shift();
+      }
+      ensureAnimating();
+    }
+
+    function startRain(type='flowersHearts'){
+      rainType = type;
+      if (raining) return;
+      raining = true;
+      for (let i=0;i<100;i++){
+        const t = pickRainType();
+        particles.push(makeParticle(t, Math.random()*W, Math.random()*-H));
+      }
+      ensureAnimating();
+    }
+    function stopRain(){ raining = false; }
+
+    function pickRainType(){
+      if (rainType==='flowersHearts') return (Math.random()<0.25)? 'heart':'flower';
+      if (rainType==='stars') return 'star';
+      if (rainType==='butterflies') return 'butterfly';
+      return 'flower';
+    }
+
+    function ensureAnimating(){
+      if (animId) return;
+      const step = () => { animId = requestAnimationFrame(step); draw(); };
+      animId = requestAnimationFrame(step);
+    }
+
+    function draw(){
+      ctx.clearRect(0,0,W,H);
+
+      // fondo sutil: brillo o nubecitas según modo
+      if (!document.body.classList.contains('day')){
+        const grad = ctx.createRadialGradient(W*0.7,H*0.1,10, W*0.7,H*0.1, Math.max(W,H));
+        grad.addColorStop(0, 'rgba(255,213,79,.06)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad; ctx.fillRect(0,0,W,H);
+        // estrellas de fondo tenues
+        for(let i=0;i<40;i++){
+          const x = (i*97 % W), y = (i*233 % H);
+          ctx.globalAlpha = 0.05 + (i%5)*0.02;
+          ctx.fillRect(x, y, 2, 2);
+        }
+        ctx.globalAlpha = 1;
+      } else {
+        // nubes simples
+        ctx.globalAlpha = 0.06;
+        for(let i=0;i<6;i++){
+          const cx = (i*W/6 + (Date.now()/50 + i*100)%W) % W;
+          const cy = (i%2? 0.2:0.35) * H;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 90*DPR, 0, Math.PI*2);
+          ctx.arc(cx+90*DPR, cy+10*DPR, 70*DPR, 0, Math.PI*2);
+          ctx.arc(cx-80*DPR, cy+20*DPR, 60*DPR, 0, Math.PI*2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // goteo de lluvia
+      if (raining && particles.length < MAX_PARTICLES){
+        if (Math.random() < 0.92){
+          particles.push(makeParticle(pickRainType(), Math.random()*W, -40));
+        }
+      }
+
+      // actualizar y pintar
+      for (let i=particles.length-1; i>=0; i--){
+        const p = particles[i];
+        p.life += 0.016;
+        // aleteo mariposa
+        if (p.type==='butterfly'){ p.vy += (Math.sin(p.life*10)+1)*0.0008*DPR; p.vx += Math.sin((p.life + p.x)*0.03) * 0.03; }
+        // mecida general
+        p.vx += Math.sin((p.life + p.x)*0.02) * 0.01 * p.sway;
+        p.vy += 0.002 * DPR; // gravedad suave
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+
+        const s = p.sprite;
+        const w = s.width / DPR * p.scale;
+        const h = s.height / DPR * p.scale;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.drawImage(s, -w/2, -h/2, w, h);
+        ctx.restore();
+
+        if (p.y > H + 120 || p.life > p.maxLife) particles.splice(i,1);
+      }
+
+      if (!raining && particles.length === 0){
+        cancelAnimationFrame(animId); animId = null;
+      }
+    }
+
+    // ================== INTERACCIONES UI ==================
+    const btnRamos = document.getElementById('btnRamos');
+    const btnRamoNombre = document.getElementById('btnRamoNombre');
+    const nombre = document.getElementById('nombre');
+    const btnLluviaFC = document.getElementById('btnLluviaFC');
+    const btnLluviaEst = document.getElementById('btnLluviaEst');
+    const btnLluviaMar = document.getElementById('btnLluviaMar');
+    const btnMensaje = document.getElementById('btnMensaje');
+    const btnDiaNoche = document.getElementById('btnDiaNoche');
+    const btnMusica = document.getElementById('btnMusica');
+
+    btnRamos.addEventListener('click', () => {
+      spawnBouquets(6, null, .5, .18);
+      spawnBurst('flower', .5, .12, 50);
+      if (navigator.vibrate) navigator.vibrate([15, 30, 15]);
+    });
+
+    btnRamoNombre.addEventListener('click', () => {
+      const n = nombre.value.trim();
+      spawnBouquets(5, n || 'Con cariño', .5, .18);
+      spawnBurst('flower', .5, .12, 30);
+      if (navigator.vibrate) navigator.vibrate([10, 20, 10]);
+    });
+
+    function toggleRain(type, btn){
+      if (raining && rainType===type){ stopRain(); btn.textContent = labelForType(type); return; }
+      stopRain();
+      startRain(type);
+      btnLluviaFC.textContent = labelForType('flowersHearts');
+      btnLluviaEst.textContent = labelForType('stars');
+      btnLluviaMar.textContent = labelForType('butterflies');
+      btn.textContent = "Parar lluvia ✋";
+      // pequeño arranque vistoso
+      if (type==='flowersHearts'){ spawnBurst('flower', .4, .08, 50); spawnBurst('heart', .6, .08, 35); }
+      if (type==='stars'){ spawnBurst('star', .5, .06, 60); }
+      if (type==='butterflies'){ spawnBurst('butterfly', .5, .10, 30); }
+    }
+    function labelForType(t){
+      if (t==='flowersHearts') return "Lluvia: Flores + Corazones";
+      if (t==='stars') return "Lluvia: Estrellas ✨";
+      if (t==='butterflies') return "Lluvia: Mariposas 🦋";
+      return "Lluvia";
+    }
+
+    btnLluviaFC.addEventListener('click', ()=>toggleRain('flowersHearts', btnLluviaFC));
+    btnLluviaEst.addEventListener('click', ()=>toggleRain('stars', btnLluviaEst));
+    btnLluviaMar.addEventListener('click', ()=>toggleRain('butterflies', btnLluviaMar));
+
+    btnMensaje.addEventListener('click', setRandomMessage);
+
+    // Día / Noche
+    let night = true;
+    function applyMode(){
+      document.body.classList.toggle('day', !night);
+      btnDiaNoche.textContent = night ? "Modo Día ☀️" : "Modo Noche 🌙";
+    }
+    btnDiaNoche.addEventListener('click', () => { night = !night; applyMode(); });
+    applyMode();
+
+    // Flores al tocar/clic
+    function plantAt(x,y){
+      const xn = x / canvas.clientWidth;
+      const yn = y / canvas.clientHeight;
+      spawnBurst('flower', xn, yn, 10 + Math.floor(Math.random()*10));
+    }
+    canvas.addEventListener('pointerdown', (e)=>{
+      const rect = canvas.getBoundingClientRect();
+      plantAt(e.clientX - rect.left, e.clientY - rect.top);
+    });
+
+    // Auto efecto suave al primer gesto
+    let activated = false;
+    function activateOnce(){
+      if (activated) return; activated = true;
+      startRain('flowersHearts'); setTimeout(stopRain, 3200);
+    }
+    window.addEventListener('pointerdown', activateOnce, {once:true, passive:true});
+    window.addEventListener('mousemove', () => Math.random()<.1 && spawnBurst('flower', Math.random(), 0.05, 6), {passive:true});
+
+    // ================== MÚSICA OPCIONAL ==================
+    const audioEl = document.getElementById('audio');
+    let audioCtx, oscNodes = [];
+    async function tryPlayFile(){
+      try{
+        await audioEl.play();
+        return true;
+      }catch(e){ return false; }
+    }
+    function startSyntheticAmbient(){
+      if (audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      // pad simple (acorde)
+      const freqs = [261.63, 329.63, 392.00]; // C mayor: C E G
+      freqs.forEach((f,i)=>{
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type='sine'; o.frequency.value=f;
+        g.gain.value=0.0001; // muy suave
+        o.connect(g).connect(audioCtx.destination); o.start();
+        // fade in
+        const now = audioCtx.currentTime;
+        g.gain.linearRampToValueAtTime(0.02, now + 2 + i*0.2);
+        oscNodes.push({o,g});
+      });
+      // pajaritos (pequeños trinos)
+      const bird = setInterval(()=>{
+        if (!audioCtx) { clearInterval(bird); return; }
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type='triangle';
+        o.frequency.value = 1200 + Math.random()*800;
+        g.gain.value = 0.0001;
+        o.connect(g).connect(audioCtx.destination);
+        o.start();
+        const now = audioCtx.currentTime;
+        g.gain.exponentialRampToValueAtTime(0.02, now + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.25 + Math.random()*0.2);
+        o.stop(now + 0.35);
+      }, 1800);
+    }
+    function stopSyntheticAmbient(){
+      if (!audioCtx) return;
+      oscNodes.forEach(({o,g})=>{
+        try{
+          const now = audioCtx.currentTime;
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+          o.stop(now + 0.6);
+        }catch(e){}
+      });
+      oscNodes = [];
+      audioCtx.close(); audioCtx = null;
+    }
+
+    let musicOn = false;
+    btnMusica.addEventListener('click', async ()=>{
+      if (!musicOn){
+        // Intentar reproducir archivo; si falla, usar ambient sintético
+        const ok = await tryPlayFile();
+        if (!ok) startSyntheticAmbient();
+        musicOn = true;
+        btnMusica.textContent = "Música ⏸";
+        if (navigator.vibrate) navigator.vibrate(10);
+      } else {
+        try{ audioEl.pause(); audioEl.currentTime = 0; }catch(e){}
+        stopSyntheticAmbient();
+        musicOn = false;
+        btnMusica.textContent = "Música ▷";
+      }
+    });
+
+    // iOS: desbloquear audio en primer touch
+    window.addEventListener('touchstart', ()=>{ if (audioEl) audioEl.load(); }, {once:true, passive:true});
+  </script>
+</body>
+</html>
